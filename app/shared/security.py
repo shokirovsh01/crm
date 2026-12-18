@@ -1,9 +1,12 @@
 from datetime import datetime, timedelta, timezone
 
+import os
+import secrets
+
 import jwt
 from pwdlib import PasswordHash
 
-SECRET_KEY = "change-me-in-production-super-secret-key"
+SECRET_KEY = os.getenv("CRM_SECRET_KEY") or secrets.token_urlsafe(48)
 ALGORITHM = "HS256"
 ACCESS_MINUTES = 15
 REFRESH_DAYS = 7

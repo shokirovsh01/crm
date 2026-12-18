@@ -76,21 +76,16 @@ async function api(url, method = "GET", body = null, retry = true) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.detail || "Ошибка запроса");
+    throw new Error(Array.isArray(data.detail) ? "Проверьте поля: " + data.detail.map(x => x.loc.at(-1)).join(", ") : data.detail || "Ошибка запроса");
+  }
+  // List responses feed the HTML table and option templates.
+  if (Array.isArray(data)) {
+    return data.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) =>
+      [key, typeof value === "string" ? escapeText(value) : value]
+    )));
   }
   return data;
 }
-
-// Auth tabs
-document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("[data-auth-tab]").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    const tab = btn.dataset.authTab;
-    document.getElementById("login-form").classList.toggle("hidden", tab !== "login");
-    document.getElementById("register-form").classList.toggle("hidden", tab !== "register");
-  });
-});
 
 // Login
 document.getElementById("login-form").addEventListener("submit", async (e) => {
@@ -115,10 +110,9 @@ document.getElementById("register-form").addEventListener("submit", async (e) =>
   const password = document.getElementById("reg-password").value;
   try {
     await api("/auth/register", "POST", { phone_number: phone, password });
-    showToast("Аккаунт создан! Теперь войдите");
-    document.querySelector('[data-auth-tab="login"]').click();
-    document.getElementById("login-phone").value = phone;
-    document.getElementById("login-password").value = "";
+    e.target.reset();
+    showToast("Пользователь создан");
+    await loadAllData();
   } catch (err) {
     showToast(err.message, "error");
   }
@@ -184,9 +178,9 @@ function emptyRow(cols, text = "Пока нет записей") {
 }
 
 function statusBadge(status) {
-  if (status === "active") return `<span class="badge badge-green">active</span>`;
-  if (status === "pending") return `<span class="badge badge-amber">pending</span>`;
-  if (status === "finished") return `<span class="badge badge-gray">finished</span>`;
+  if (status === "active") return `<span class="badge badge-green">Идёт обучение</span>`;
+  if (status === "pending") return `<span class="badge badge-amber">Ожидает старта</span>`;
+  if (status === "finished") return `<span class="badge badge-gray">Завершена</span>`;
   return `<span class="badge badge-gray">${status || "—"}</span>`;
 }
 
@@ -268,9 +262,10 @@ function renderGroups() {
 }
 
 function renderAll() {
+  updateDashboard();
   // Stats
   document.getElementById("stat-courses").textContent = state.courses.length;
-  document.getElementById("stat-groups").textContent = state.groups.length;
+  document.getElementById("stat-groups").textContent = state.groups.filter(g => g.status === "active").length;
   document.getElementById("stat-users").textContent = state.users.length;
   document.getElementById("stat-timetable").textContent = state.timetable.length;
 
@@ -298,7 +293,7 @@ function renderAll() {
   fillSelect("week-group", state.groups, (g) => g.title);
   fillSelect("day-week", state.weeks, (w) => `${w.name} (${findName(state.groups, w.group_id, "title")})`);
   fillSelect("tt-group", state.groups, (g) => g.title);
-  fillSelect("tt-day", state.days, (d) => `${d.data} (#${d.id})`);
+  filterDays();
   fillSelect("att-student", state.users, (u) => u.phone_number);
   fillSelect("att-day", state.days, (d) => `${d.data} (#${d.id})`);
   fillSelect("grade-student", state.users, (u) => u.phone_number);
@@ -379,6 +374,7 @@ function renderAll() {
 }
 
 window.delItem = async function (url) {
+  if (!confirm("Удалить запись и связанные с ней данные? Отменить действие нельзя.")) return;
   try {
     await api(url, "DELETE");
     showToast("Запись удалена");
@@ -479,16 +475,89 @@ bindForm("profile-form", () => "/profiles", () => ({
 async function openApp() {
   try {
     const me = await api("/auth/me");
+    await api("/users/" + me.id);
+    document.getElementById("login-form").reset();
     document.getElementById("current-user-phone").textContent = me.phone_number;
     document.getElementById("current-user-avatar").textContent = me.phone_number.slice(-2);
     document.getElementById("auth-screen").classList.add("hidden");
     document.getElementById("app-screen").classList.remove("hidden");
     await loadAllData();
-  } catch {
+  } catch (err) {
+    showToast(err.message, "error");
     logout();
   }
 }
 
-if (getAccess()) {
-  openApp();
+const byId = id => document.getElementById(id);
+function escapeText(value) {
+  const el = document.createElement("span");
+  el.textContent = value;
+  return el.innerHTML;
 }
+
+function groupForDay(day) {
+  return state.weeks.find(w => w.id === day.week_id)?.group_id;
+}
+function filterDays() {
+  const dates = state.days.filter(d => groupForDay(d) === Number(byId("tt-group").value));
+  fillSelect("tt-day", dates, d => d.data + " · #" + d.id, "Сначала добавьте день группы");
+}
+byId("tt-group").onchange = filterDays;
+
+let selected = new Date();
+function shift(date, offset) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
+}
+function key(date) {
+  return date.toLocaleDateString("sv-SE");
+}
+function updateDashboard() {
+  const scope = byId("scope");
+  const previous = scope.value;
+  scope.innerHTML = '<option value="">Все группы</option>' +
+    state.groups.map(g => `<option value="${g.id}">${g.title}</option>`).join("");
+  if (state.groups.some(g => g.id === Number(previous))) scope.value = previous;
+  drawWeek();
+}
+function drawWeek() {
+  const start = shift(selected, -((selected.getDay() + 6) % 7));
+  const week = Array.from({length: 7}, (_, i) => shift(start, i));
+  const days = new Map(state.days.map(d => [d.id, d]));
+  byId("month").textContent = selected.toLocaleDateString("ru", {month:"long", year:"numeric"});
+  byId("dates").replaceChildren(...week.map(date => {
+    const button = document.createElement("button");
+    button.setAttribute("aria-pressed", key(date) === key(selected));
+    button.innerHTML = date.toLocaleDateString("ru", {weekday:"short"}) + "<b>" + date.getDate() + "</b>";
+    if (state.timetable.some(t => days.get(t.day)?.data === key(date))) button.className = "scheduled";
+    button.onclick = () => { selected = date; drawWeek(); };
+    return button;
+  }));
+  const lessons = state.timetable.filter(t => days.get(t.day)?.data === key(selected))
+    .sort((a,b) => a.start_time.localeCompare(b.start_time));
+  byId("lessons").innerHTML = lessons.map(t => {
+    const group = state.groups.find(g => g.id === t.group);
+    return `<article><time>${t.start_time.slice(0,5)}<small>${t.end_time.slice(0,5)}</small></time>
+      <div><b>${group?.title || "—"}</b><small>${t.type || findName(state.courses,group?.course_id,"name","Занятие")}</small></div>
+      <span>${group?.classroom || "—"}</span></article>`;
+  }).join("") || '<p class="empty-row">На этот день занятий нет</p>';
+  const groupId = Number(byId("scope").value);
+  const dates = new Set(week.map(key));
+  const records = state.attendance.filter(a => {
+    const day = days.get(a.day);
+    return day && dates.has(day.data) && (!groupId || groupForDay(day) === groupId);
+  });
+  const present = records.filter(a => a.exists).length;
+  const late = records.filter(a => a.exists && a.late).length;
+  const ratio = n => 100 * n / (records.length || 1);
+  byId("percent").textContent = records.length ? Math.round(ratio(present)) + "%" : "—";
+  byId("ring").style.background = records.length ?
+    `conic-gradient(#099e87 ${ratio(present-late)}%, #f6b948 0 ${ratio(present)}%, #f17676 0)` : "#e7edf3";
+  byId("legend").innerHTML = [["Вовремя",present-late],["Опоздания",late],["Пропуски",records.length-present]]
+    .map(([label,count]) => `<div>${label}<b>${count}</b></div>`).join("");
+}
+byId("scope").onchange = drawWeek;
+byId("prev").onclick = () => { selected = shift(selected,-7); drawWeek(); };
+byId("next").onclick = () => { selected = shift(selected,7); drawWeek(); };
+byId("today").onclick = () => { selected = new Date(); drawWeek(); };
+
+if (getAccess()) openApp();

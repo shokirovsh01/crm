@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.modules.users import service
@@ -22,7 +22,7 @@ from app.shared.database import get_db
 router = APIRouter(tags=["Users & Auth"])
 
 
-@router.post("/auth/register", response_model=UserOut)
+@router.post("/auth/register", response_model=UserOut, dependencies=[Depends(service.require_admin)])
 def register(data: RegisterData, db: Session = Depends(get_db)):
     return service.register_user(db, data)
 
@@ -42,66 +42,74 @@ def me(user: User = Depends(service.get_current_user)):
     return user
 
 
-@router.get("/users", response_model=list[UserOut])
+admin_router = APIRouter(dependencies=[Depends(service.require_admin)])
+
+
+@admin_router.get("/users", response_model=list[UserOut])
 def list_users(db: Session = Depends(get_db)):
     return service.list_users(db)
 
 
-@router.get("/users/{user_id}", response_model=UserOut)
+@admin_router.get("/users/{user_id}", response_model=UserOut)
 def get_user(user_id: int, db: Session = Depends(get_db)):
     return service.get_user(db, user_id)
 
 
-@router.delete("/users/{user_id}")
-def delete_user(user_id: int, db: Session = Depends(get_db)):
+@admin_router.delete("/users/{user_id}")
+def delete_user(user_id: int, db: Session = Depends(get_db), admin=Depends(service.require_admin)):
+    if admin.id == user_id:
+        raise HTTPException(409, "Нельзя удалить собственный аккаунт")
     return service.remove_user(db, user_id)
 
 
-@router.get("/roles", response_model=list[RoleOut])
+@admin_router.get("/roles", response_model=list[RoleOut])
 def list_roles(db: Session = Depends(get_db)):
     return service.list_roles(db)
 
 
-@router.post("/roles", response_model=RoleOut)
+@admin_router.post("/roles", response_model=RoleOut)
 def create_role(data: RoleCreate, db: Session = Depends(get_db)):
     return service.create_role(db, data)
 
 
-@router.delete("/roles/{role_id}")
+@admin_router.delete("/roles/{role_id}")
 def delete_role(role_id: int, db: Session = Depends(get_db)):
     return service.remove_role(db, role_id)
 
 
-@router.post("/user-roles", response_model=UserRoleOut)
+@admin_router.post("/user-roles", response_model=UserRoleOut)
 def assign_role(data: UserRoleCreate, db: Session = Depends(get_db)):
     return service.assign_role(db, data)
 
 
-@router.get("/users/{user_id}/roles", response_model=list[UserRoleOut])
+@admin_router.get("/users/{user_id}/roles", response_model=list[UserRoleOut])
 def list_user_roles(user_id: int, db: Session = Depends(get_db)):
     return service.list_user_roles(db, user_id)
 
 
-@router.get("/profiles", response_model=list[ProfileOut])
+@admin_router.get("/profiles", response_model=list[ProfileOut])
 def list_profiles(db: Session = Depends(get_db)):
     return service.list_profiles(db)
 
 
-@router.post("/profiles", response_model=ProfileOut)
+@admin_router.post("/profiles", response_model=ProfileOut)
 def create_profile(data: ProfileCreate, db: Session = Depends(get_db)):
     return service.create_profile(db, data)
 
 
-@router.get("/profiles/{profile_id}", response_model=ProfileOut)
+@admin_router.get("/profiles/{profile_id}", response_model=ProfileOut)
 def get_profile(profile_id: int, db: Session = Depends(get_db)):
     return service.get_profile(db, profile_id)
 
 
-@router.patch("/profiles/{profile_id}", response_model=ProfileOut)
+@admin_router.patch("/profiles/{profile_id}", response_model=ProfileOut)
 def update_profile(profile_id: int, data: ProfileUpdate, db: Session = Depends(get_db)):
     return service.update_profile(db, profile_id, data)
 
 
-@router.delete("/profiles/{profile_id}")
+@admin_router.delete("/profiles/{profile_id}")
 def delete_profile(profile_id: int, db: Session = Depends(get_db)):
     return service.remove_profile(db, profile_id)
+
+
+router.include_router(admin_router)

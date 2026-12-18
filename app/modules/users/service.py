@@ -75,6 +75,12 @@ def get_current_user(
     return user
 
 
+def require_admin(user=Depends(get_current_user)):
+    if not any(link.role_obj.name == "admin" for link in user.user_roles):
+        raise HTTPException(403, "Для доступа к CRM нужна роль admin")
+    return user
+
+
 def list_users(db: Session):
     return repository.get_all_users(db)
 
@@ -106,6 +112,8 @@ def remove_role(db: Session, role_id: int):
     role = repository.get_role_by_id(db, role_id)
     if not role:
         raise HTTPException(status_code=404, detail="Роль не найдена")
+    if role.name == "admin":
+        raise HTTPException(409, "Системную роль нельзя удалить")
     repository.delete_role(db, role)
     return {"deleted": True}
 
@@ -114,6 +122,8 @@ def assign_role(db: Session, data: UserRoleCreate):
     get_user(db, data.user)
     if not repository.get_role_by_id(db, data.role):
         raise HTTPException(status_code=404, detail="Роль не найдена")
+    if any(link.role == data.role for link in repository.get_user_roles(db, data.user)):
+        raise HTTPException(409, "Роль уже назначена")
     return repository.create_user_role(db, data.user, data.role)
 
 

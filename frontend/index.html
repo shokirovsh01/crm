@@ -38,12 +38,7 @@
       <div class="auth-card">
         <div class="auth-header">
           <h3>Добро пожаловать</h3>
-          <p>Войдите в систему или создайте новый аккаунт</p>
-        </div>
-
-        <div class="auth-tabs">
-          <button class="tab-btn active" data-auth-tab="login">Вход</button>
-          <button class="tab-btn" data-auth-tab="register">Регистрация</button>
+          <p>Вход для администраторов Omuz CRM</p>
         </div>
 
         <form id="login-form" class="auth-form">
@@ -58,17 +53,7 @@
           <button type="submit" class="btn btn-primary btn-full">Войти в CRM</button>
         </form>
 
-        <form id="register-form" class="auth-form hidden">
-          <div class="field">
-            <label for="reg-phone">Номер телефона</label>
-            <input id="reg-phone" type="text" placeholder="+992 90 000 00 00" required />
-          </div>
-          <div class="field">
-            <label for="reg-password">Пароль</label>
-            <input id="reg-password" type="password" placeholder="Минимум 4 символа" required />
-          </div>
-          <button type="submit" class="btn btn-primary btn-full">Создать аккаунт</button>
-        </form>
+        
       </div>
     </div>
   </section>
@@ -80,7 +65,7 @@
         <div class="brand-logo">O</div>
         <div>
           <span class="brand-title">CRM Omuz</span>
-          <span class="brand-sub">Edu Platform</span>
+          <span class="brand-sub">Учебный центр</span>
         </div>
       </div>
 
@@ -112,11 +97,11 @@
           <div class="avatar-circle" id="current-user-avatar">U</div>
           <div class="user-meta">
             <span class="user-name" id="current-user-phone">—</span>
-            <span class="user-status"><span class="status-dot"></span>Онлайн (JWT)</span>
+            <span class="user-status"><span class="status-dot"></span>Администратор</span>
           </div>
         </div>
         <div class="footer-actions">
-          <button id="refresh-token-btn" class="btn btn-dark-outline btn-sm">Обновить JWT</button>
+          <button id="refresh-token-btn" class="btn btn-dark-outline btn-sm">Продлить сеанс</button>
           <button id="logout-btn" class="btn btn-danger-soft btn-sm">Выйти</button>
         </div>
       </div>
@@ -174,6 +159,24 @@
           </div>
         </div>
 
+        <div class="overview">
+          <section class="panel planner">
+            <div class="panel-head"><h3>План занятий</h3>
+              <button class="btn btn-outline btn-sm" onclick="switchView('schedule')">+ Занятие</button>
+            </div>
+            <div class="calendar"><button id="prev" aria-label="Предыдущая неделя">‹</button>
+              <button id="today">Сегодня</button><strong id="month"></strong>
+              <button id="next" aria-label="Следующая неделя">›</button></div>
+            <div id="dates"></div><div id="lessons" aria-live="polite"></div>
+          </section>
+          <section class="panel insights">
+            <div class="panel-head"><h3>Посещаемость</h3><select aria-label="Группа" id="scope"></select></div>
+            <p>За выбранную неделю</p>
+            <div class="breakdown"><div id="ring"><strong id="percent"></strong></div>
+            <div id="legend"></div></div>
+            <button class="btn btn-outline btn-full" onclick="switchView('journal')">Открыть журнал →</button>
+          </section>
+        </div>
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head">
@@ -237,9 +240,9 @@
               <div class="row-3">
                 <input id="group-classroom" type="text" placeholder="Кабинет (101)" />
                 <select id="group-status">
-                  <option value="active">active</option>
-                  <option value="pending">pending</option>
-                  <option value="finished">finished</option>
+                  <option value="active">Идёт обучение</option>
+                  <option value="pending">Ожидает старта</option>
+                  <option value="finished">Завершена</option>
                 </select>
                 <input id="group-start" type="date" />
               </div>
@@ -386,6 +389,17 @@
 
       <!-- 5. Пользователи и роли -->
       <section id="view-users" class="view hidden">
+        <div class="panel"><h3>Новый пользователь</h3><form id="register-form" class="row-3">
+          <div class="field">
+            <label for="reg-phone">Номер телефона</label>
+            <input id="reg-phone" type="text" placeholder="+992 90 000 00 00" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Пароль</label>
+            <input id="reg-password" minlength="8" autocomplete="new-password" type="password" placeholder="Минимум 8 символа" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Создать аккаунт</button>
+        </form></div>
         <div class="grid-2">
           <div class="panel">
             <h3>Пользователи</h3>

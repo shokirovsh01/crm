@@ -1,16 +1,16 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CourseCreate(BaseModel):
     name: str
-    price: float
+    price: float = Field(ge=0, allow_inf_nan=False)
 
 
 class CourseUpdate(BaseModel):
     name: str | None = None
-    price: float | None = None
+    price: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
 class CourseOut(BaseModel):
