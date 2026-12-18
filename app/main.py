@@ -1,7 +1,13 @@
+from contextlib import asynccontextmanager
+from fastapi import Depends, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
+from app.shared.database import Base, engine
+from app.modules.users.service import require_admin
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -12,19 +18,23 @@ from app.modules.schedule.router import router as schedule_router
 from app.modules.users import models as users_models
 from app.modules.users.router import router as users_router
 
-app = FastAPI(title="CRM Omuz API")
+@asynccontextmanager
+async def lifespan(app):
+    Base.metadata.create_all(engine)
+    yield
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+
+app = FastAPI(title="CRM Omuz API", lifespan=lifespan)
+
+
+@app.exception_handler(IntegrityError)
+async def conflict(request: Request, exc: IntegrityError):
+    return JSONResponse(status_code=409, content={"detail": "Проверьте связи и уникальность записи"})
+
 
 app.include_router(users_router)
-app.include_router(courses_router)
-app.include_router(schedule_router)
+app.include_router(courses_router, dependencies=[Depends(require_admin)])
+app.include_router(schedule_router, dependencies=[Depends(require_admin)])
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 FRONTEND_DIR.mkdir(exist_ok=True)

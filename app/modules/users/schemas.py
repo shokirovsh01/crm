@@ -1,11 +1,11 @@
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RegisterData(BaseModel):
-    phone_number: str
-    password: str
+    phone_number: str = Field(min_length=4, max_length=20, pattern=r"^\+?[0-9][0-9 ()-]*$")
+    password: str = Field(min_length=8, max_length=256)
 
 
 class LoginData(BaseModel):

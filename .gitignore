@@ -1,3 +1,6 @@
 crm.db
-alembic 
-.venv
+crm.db-*
+.venv/
+.env
+__pycache__/
+*.pyc

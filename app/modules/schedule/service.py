@@ -65,10 +65,16 @@ def list_timetable(db: Session):
     return repository.get_all_timetable(db)
 
 
+def validate_time(start, end):
+    if not start or not end or start.tzinfo or end.tzinfo or start >= end:
+        raise HTTPException(422, "Укажите местное время окончания позже начала")
+
+
 def create_timetable(db: Session, data: TimeTableCreate):
-    get_day(db, data.day)
-    if not get_group_by_id(db, data.group):
-        raise HTTPException(status_code=404, detail="Группа не найдена")
+    day = get_day(db, data.day)
+    if day.week.group_id != data.group:
+        raise HTTPException(422, "День относится к другой группе")
+    validate_time(data.start_time, data.end_time)
     return repository.create_timetable(db, data)
 
 
@@ -76,6 +82,8 @@ def update_timetable(db: Session, item_id: int, data: TimeTableUpdate):
     item = repository.get_timetable_by_id(db, item_id)
     if not item:
         raise HTTPException(status_code=404, detail="Запись расписания не найдена")
+    values = data.model_dump(exclude_unset=True)
+    validate_time(values.get("start_time", item.start_time), values.get("end_time", item.end_time))
     return repository.update_timetable(db, item, data)
 
 

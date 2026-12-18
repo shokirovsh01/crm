@@ -1,6 +1,6 @@
 from datetime import date, time
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class WeekCreate(BaseModel):
@@ -84,11 +84,11 @@ class AttendanceOut(BaseModel):
 class GradeCreate(BaseModel):
     student: int
     day_id: int
-    score: int
+    score: int = Field(ge=0, le=100)
 
 
 class GradeUpdate(BaseModel):
-    score: int
+    score: int = Field(ge=0, le=100)
 
 
 class GradeOut(BaseModel):
