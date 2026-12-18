@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Omuz — Платформа учебного центра</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <!-- Экран авторизации -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-shell">
+      <div class="auth-info">
+        <div class="brand-pill">
+          <span class="brand-logo">O</span>
+          <span>Omuz CRM</span>
+        </div>
+        <h2>Управляйте учебным центром в одном месте</h2>
+        <p>Курсы, учебные группы, расписание занятий, журнал посещаемости и оценки студентов — быстро и удобно.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-dot"></span>
+            <span>Контроль групп, менторов и студентов</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-dot"></span>
+            <span>Умное расписание по неделям и дням</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-dot"></span>
+            <span>Журнал посещаемости и успеваемости</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-header">
+          <h3>Добро пожаловать</h3>
+          <p>Войдите в систему или создайте новый аккаунт</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button class="tab-btn active" data-auth-tab="login">Вход</button>
+          <button class="tab-btn" data-auth-tab="register">Регистрация</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <div class="field">
+            <label for="login-phone">Номер телефона</label>
+            <input id="login-phone" type="text" placeholder="+992 90 000 00 00" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Пароль</label>
+            <input id="login-password" type="password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Войти в CRM</button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <div class="field">
+            <label for="reg-phone">Номер телефона</label>
+            <input id="reg-phone" type="text" placeholder="+992 90 000 00 00" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Пароль</label>
+            <input id="reg-password" type="password" placeholder="Минимум 4 символа" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Создать аккаунт</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Основной интерфейс CRM -->
+  <div id="app-screen" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">O</div>
+        <div>
+          <span class="brand-title">CRM Omuz</span>
+          <span class="brand-sub">Edu Platform</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Обзор</span>
+        </button>
+        <button class="nav-item" data-view="courses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Курсы и группы</span>
+        </button>
+        <button class="nav-item" data-view="schedule">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Расписание</span>
+        </button>
+        <button class="nav-item" data-view="journal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Журнал и оценки</span>
+        </button>
+        <button class="nav-item" data-view="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Пользователи и роли</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar-circle" id="current-user-avatar">U</div>
+          <div class="user-meta">
+            <span class="user-name" id="current-user-phone">—</span>
+            <span class="user-status"><span class="status-dot"></span>Онлайн (JWT)</span>
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button id="refresh-token-btn" class="btn btn-dark-outline btn-sm">Обновить JWT</button>
+          <button id="logout-btn" class="btn btn-danger-soft btn-sm">Выйти</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Обзор</h2>
+          <p class="topbar-sub" id="page-subtitle">Сводка по учебному центру</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="reload-all-btn" class="btn btn-outline btn-sm">Обновить данные</button>
+        </div>
+      </header>
+
+      <!-- 1. Обзор -->
+      <section id="view-dashboard" class="view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <div>
+              <span class="stat-label">Всего курсов</span>
+              <strong id="stat-courses" class="stat-value">0</strong>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <span class="stat-label">Активных групп</span>
+              <strong id="stat-groups" class="stat-value">0</strong>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+            </div>
+            <div>
+              <span class="stat-label">Пользователей</span>
+              <strong id="stat-users" class="stat-value">0</strong>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon rose">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <span class="stat-label">Занятий в расписании</span>
+              <strong id="stat-timetable" class="stat-value">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Последние группы</h3>
+              <button class="btn btn-outline btn-sm" onclick="switchView('courses')">Все группы</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Группа</th><th>Курс</th><th>Кабинет</th><th>Статус</th></tr></thead>
+                <tbody id="dash-groups-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Последние оценки</h3>
+              <button class="btn btn-outline btn-sm" onclick="switchView('journal')">Весь журнал</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Студент</th><th>Дата</th><th>Балл</th></tr></thead>
+                <tbody id="dash-grades-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Курсы, группы и записи -->
+      <section id="view-courses" class="view hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Курсы</h3>
+              <input id="search-courses" class="search-input" type="text" placeholder="Поиск курса..." />
+            </div>
+            <form id="course-form" class="inline-form">
+              <input id="course-name" type="text" placeholder="Название (Python)" required />
+              <input id="course-price" type="number" step="0.01" placeholder="Цена" required />
+              <button type="submit" class="btn btn-primary">+ Курс</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Название</th><th>Цена</th><th></th></tr></thead>
+                <tbody id="courses-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Учебные группы</h3>
+              <input id="search-groups" class="search-input" type="text" placeholder="Поиск группы..." />
+            </div>
+            <form id="group-form" class="stack-form">
+              <div class="row-2">
+                <input id="group-title" type="text" placeholder="Группа (P-1)" required />
+                <select id="group-course" required></select>
+              </div>
+              <div class="row-3">
+                <input id="group-classroom" type="text" placeholder="Кабинет (101)" />
+                <select id="group-status">
+                  <option value="active">active</option>
+                  <option value="pending">pending</option>
+                  <option value="finished">finished</option>
+                </select>
+                <input id="group-start" type="date" />
+              </div>
+              <button type="submit" class="btn btn-primary">+ Создать группу</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Группа</th><th>Курс</th><th>Кабинет</th><th>Статус</th><th></th></tr></thead>
+                <tbody id="groups-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Записать студента в группу</h3>
+            <form id="student-enroll-form" class="inline-form">
+              <select id="enroll-student" required></select>
+              <select id="enroll-student-group" required></select>
+              <button type="submit" class="btn btn-primary">Записать</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Студент</th><th>Группа</th><th></th></tr></thead>
+                <tbody id="student-enroll-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Назначить ментора группе</h3>
+            <form id="mentor-enroll-form" class="inline-form">
+              <select id="enroll-mentor" required></select>
+              <select id="enroll-mentor-group" required></select>
+              <button type="submit" class="btn btn-primary">Назначить</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Ментор</th><th>Группа</th><th></th></tr></thead>
+                <tbody id="mentor-enroll-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Расписание -->
+      <section id="view-schedule" class="view hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Учебные недели</h3>
+            <form id="week-form" class="inline-form">
+              <select id="week-group" required></select>
+              <input id="week-name" type="text" placeholder="Неделя 1" required />
+              <button type="submit" class="btn btn-primary">+ Неделя</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Группа</th><th>Название</th><th></th></tr></thead>
+                <tbody id="weeks-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Учебные дни</h3>
+            <form id="day-form" class="inline-form">
+              <select id="day-week" required></select>
+              <input id="day-date" type="date" required />
+              <input id="day-type" type="text" placeholder="Тип (урок)" />
+              <button type="submit" class="btn btn-primary">+ День</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Неделя</th><th>Дата</th><th>Тип</th><th></th></tr></thead>
+                <tbody id="days-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Расписание занятий</h3>
+          <form id="timetable-form" class="inline-form">
+            <select id="tt-group" required></select>
+            <select id="tt-day" required></select>
+            <input id="tt-start" type="time" required />
+            <input id="tt-end" type="time" required />
+            <input id="tt-type" type="text" placeholder="Тип (практика)" />
+            <button type="submit" class="btn btn-primary">+ Добавить урок</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Группа</th><th>День</th><th>Время</th><th>Тип</th><th></th></tr></thead>
+              <tbody id="timetable-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Журнал -->
+      <section id="view-journal" class="view hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Посещаемость</h3>
+            <form id="attendance-form" class="stack-form">
+              <div class="row-2">
+                <select id="att-student" required></select>
+                <select id="att-day" required></select>
+              </div>
+              <div class="row-3">
+                <label class="checkbox-label"><input id="att-exists" type="checkbox" checked /> Присутствовал</label>
+                <label class="checkbox-label"><input id="att-late" type="checkbox" /> Опоздал</label>
+                <input id="att-comment" type="text" placeholder="Комментарий" />
+              </div>
+              <button type="submit" class="btn btn-primary">Отметить посещаемость</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Студент</th><th>День</th><th>Статус</th><th>Комментарий</th><th></th></tr></thead>
+                <tbody id="attendance-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Оценки</h3>
+            <form id="grade-form" class="inline-form">
+              <select id="grade-student" required></select>
+              <select id="grade-day" required></select>
+              <input id="grade-score" type="number" min="0" max="100" placeholder="Балл (0-100)" required />
+              <button type="submit" class="btn btn-primary">Поставить</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Студент</th><th>День</th><th>Балл</th><th></th></tr></thead>
+                <tbody id="grades-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Пользователи и роли -->
+      <section id="view-users" class="view hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Пользователи</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Пользователь</th><th></th></tr></thead>
+                <tbody id="users-table"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Роли и права</h3>
+            <form id="role-form" class="inline-form">
+              <input id="role-name" type="text" placeholder="Новая роль (admin, mentor, student)" required />
+              <button type="submit" class="btn btn-primary">+ Роль</button>
+            </form>
+            <form id="user-role-form" class="inline-form" style="margin-top: 10px;">
+              <select id="ur-user" required></select>
+              <select id="ur-role" required></select>
+              <button type="submit" class="btn btn-outline">Назначить</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Роль</th><th></th></tr></thead>
+                <tbody id="roles-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Профили</h3>
+          <form id="profile-form" class="stack-form">
+            <div class="row-3">
+              <select id="prof-user" required></select>
+              <input id="prof-first" type="text" placeholder="Имя" required />
+              <input id="prof-last" type="text" placeholder="Фамилия" required />
+            </div>
+            <div class="row-3">
+              <input id="prof-status" type="text" placeholder="Статус" />
+              <input id="prof-birth" type="date" />
+              <input id="prof-adress" type="text" placeholder="Адрес" />
+            </div>
+            <button type="submit" class="btn btn-primary">+ Создать профиль</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Телефон</th><th>Имя и фамилия</th><th>Статус</th><th>Адрес</th><th></th></tr></thead>
+              <tbody id="profiles-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
